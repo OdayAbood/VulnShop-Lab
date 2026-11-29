@@ -35,6 +35,10 @@ jobs:
 
             - name: Test
               run: npm test
+              
+            - name: End-to-end tests
+              if: ${{matrix.app == 'backend'}}
+              run: npm run test:e2e
     secrets-scan:
         name: GitLeaks  
         runs-on: ubuntu-latest
