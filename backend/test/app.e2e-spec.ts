@@ -3,14 +3,20 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
+import { PG_POOL } from './../src/postgres/postgres.module';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
+    process.env.JWT_SECRET = 'x'.repeat(48);
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(PG_POOL)
+      .useValue({ query: jest.fn(), end: jest.fn() })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
