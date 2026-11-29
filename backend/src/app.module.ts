@@ -7,6 +7,8 @@ import { PostgresModule } from './postgres/postgres.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,8 +30,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProductsModule,
     UsersModule,
     AuthModule,
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60000, limit: 100 }]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard },],
 })
 export class AppModule {}
