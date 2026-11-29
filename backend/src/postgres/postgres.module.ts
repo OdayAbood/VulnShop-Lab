@@ -1,5 +1,4 @@
-import { Module, Global } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common';import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
 
 export const PG_POOL = 'PG_POOL'
@@ -25,4 +24,10 @@ export const PG_POOL = 'PG_POOL'
     ],
     exports: [PG_POOL]
 })
-export class PostgresModule {}
+export class PostgresModule implements OnModuleDestroy {
+  constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pool.end();
+  }
+}
