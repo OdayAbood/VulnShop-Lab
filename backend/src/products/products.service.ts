@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException} from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../postgres/postgres.module';
 
@@ -32,4 +32,12 @@ export class ProductsService {
     );
     return found.rows;
   }
+  async findOne(id: number): Promise<Product | {message:string, error?: boolean, Example?: string }>{
+    const found =  await this.pool.query<Product>(`SELECT id, name, description, price_cents AS "priceCents"
+       FROM products
+       WHERE id = $1`, [id])
+    if (found.rows.length === 0) throw new NotFoundException("The Product Not Found Check The Product Id")
+    return found.rows[0]
+  }
 }
+

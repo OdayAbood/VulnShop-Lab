@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { ProductsService } from './products.service';
+import { NotFoundException } from '@nestjs/common';
 
 function createService() {
   const query = jest.fn().mockResolvedValue({ rows: [] });
@@ -48,3 +49,34 @@ describe('ProductsService.findAll', () => {
     expect(values).toEqual(['%50\\%\\_%']);
   });
 });
+describe("Product Service Find one", ()=>{
+  it("Find one Product by its Id", async () => {
+    const product = {id:6,
+      "name":"Desk Lamp",
+      "description":"LED lamp with three brightness levels",
+      "priceCents":2799};
+    const {query, service} = createService();
+    query.mockResolvedValue({rows:[product]})
+    const found = await service.findOne(6)
+    expect(found).toEqual(product)
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+  it("Not FoundExecption Where Is No Product ", async () => {
+    const {service, query} = createService();
+    query.mockResolvedValue({rows: []})
+    await expect(service.findOne(999)).rejects.toThrow(NotFoundException)
+  })
+  it("Is The Querey Safe", async () =>{
+        const product = {id:6,
+      "name":"Desk Lamp",
+      "description":"LED lamp with three brightness levels",
+      "priceCents":2799};
+    const {query, service} = createService();
+    query.mockResolvedValue({rows:[product]})
+    await service.findOne(4567)
+    const [text, values] = query.mock.calls[0]
+    expect(text).toContain("$1")
+    expect(text).not.toContain("4567");
+    expect(values).toEqual([4567])
+  } )
+})
